@@ -286,7 +286,21 @@ const SearchPalette: React.FunctionComponent<SearchPaletteProps> = ({
   }, []);
 
   const hasQuery = query.trim().length > 0;
+  const trimmedQuery = query.trim();
+  const [loadedQuery, setLoadedQuery] = React.useState('');
   const resolution = React.useMemo(() => resolveQuery(query), [query]);
+
+  React.useEffect(() => {
+    if (!trimmedQuery) {
+      setLoadedQuery('');
+      return undefined;
+    }
+    setLoadedQuery('');
+    const done = window.setTimeout(() => setLoadedQuery(trimmedQuery), 1500);
+    return () => window.clearTimeout(done);
+  }, [trimmedQuery]);
+
+  const resultsLoading = hasQuery && loadedQuery !== trimmedQuery;
   const upgradeQuery = isRhel10UpgradeQuery(query) ? query.trim().toLowerCase() : '';
   const [readyUpgradeQuery, setReadyUpgradeQuery] = React.useState<string | null>(null);
 
@@ -785,7 +799,7 @@ const SearchPalette: React.FunctionComponent<SearchPaletteProps> = ({
         role="dialog"
         aria-label="Search results"
       >
-        {hasQuery && (topResults.length > 0 || resultGroups.length > 0) && (
+        {hasQuery && !resultsLoading && (topResults.length > 0 || resultGroups.length > 0) && (
           <div className="ai-search-palette__results-tabs">
             <Tabs
               activeKey={activeResultTab}
@@ -907,7 +921,14 @@ const SearchPalette: React.FunctionComponent<SearchPaletteProps> = ({
             </div>
           )}
 
-          {hasQuery && (
+          {resultsLoading && (
+            <div className="ai-search-palette__ai-hint" role="status" aria-live="polite">
+              <Spinner diameter="16px" aria-hidden="true" aria-valuetext="Loading results" />
+              <Content component="small">Loading results...</Content>
+            </div>
+          )}
+
+          {hasQuery && !resultsLoading && (
           <div role="listbox" aria-label="Search results">
             {resolution.prefix && (
               <div className="ai-search-palette__prefix-active">

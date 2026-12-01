@@ -94,6 +94,8 @@ import {
 } from '@patternfly/react-core';
 import { Table, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
 import {
+  AngleLeftIcon,
+  AngleRightIcon,
   ArrowRightIcon,
   BarsIcon, 
   BellIcon, 
@@ -1889,7 +1891,7 @@ const AppLayout: React.FunctionComponent<IAppLayout> = ({ children }) => {
 
   const renderHelpDocBody = (title: string) => {
     if (title === RHEL10_MIGRATION_DOC_TITLE) {
-      return <Rhel10MigrationHelpContent />;
+      return <Rhel10MigrationHelpContent onBackToLearn={() => setOpenedHelpDoc(null)} />;
     }
 
     if (title === 'Alert manager') {
@@ -3302,7 +3304,7 @@ const AppLayout: React.FunctionComponent<IAppLayout> = ({ children }) => {
         }
 
         if (tab.title === RHEL10_MIGRATION_DOC_TITLE) {
-          return <Rhel10MigrationHelpContent />;
+          return <Rhel10MigrationHelpContent onBackToLearn={() => setOpenedHelpDoc(null)} />;
         }
         
         // Check if this is the Alert manager tab
@@ -3847,10 +3849,26 @@ const AppLayout: React.FunctionComponent<IAppLayout> = ({ children }) => {
       isResizable
     >
       <DrawerHead>
-        <Title headingLevel="h2" size="lg">
-          Help
-        </Title>
+        <div className="help-drawer-title">
+          <Title headingLevel="h2" size="lg">
+            Help
+          </Title>
+          <Button
+            variant="link"
+            isInline
+            component="a"
+            href="https://status.redhat.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<ExternalLinkAltIcon />}
+            iconPosition="end"
+          >
+            Red Hat status page
+          </Button>
+        </div>
         <DrawerActions>
+          <Button variant="plain" aria-label="Previous help page" isDisabled icon={<AngleLeftIcon />} />
+          <Button variant="plain" aria-label="Next help page" isDisabled icon={<AngleRightIcon />} />
           <DrawerCloseButton onClick={onDrawerClose} />
         </DrawerActions>
       </DrawerHead>

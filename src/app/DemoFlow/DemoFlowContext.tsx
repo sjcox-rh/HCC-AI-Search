@@ -3,16 +3,20 @@ import {
   DEMO_SEARCH_QUERY,
   DemoStep,
   LIGHTSPEED_CONTEXT_PILL,
+  READY_UPGRADE_CONTEXT_PILL,
   RHEL10_MIGRATION_DOC_TITLE,
 } from './demoFlowData';
 
 export type LightspeedPhase = 'idle' | 'analyzing' | 'ready' | 'playbook';
+
+export type LightspeedScript = 'fleet' | 'ready-upgrade';
 
 export interface DemoFlowContextValue {
   step: DemoStep;
   helpDocOpen: boolean;
   lightspeedActive: boolean;
   lightspeedPhase: LightspeedPhase;
+  lightspeedScript: LightspeedScript;
   contextPill: string | null;
   selectedChip: string | null;
   fleetQuestion: string | null;
@@ -20,7 +24,7 @@ export interface DemoFlowContextValue {
   nextStep: () => void;
   reset: () => void;
   openMigrationDoc: () => void;
-  analyzeFleetInLightspeed: (prompt?: string) => void;
+  analyzeFleetInLightspeed: (prompt?: string, script?: LightspeedScript) => void;
   askLightspeedFromSearch: (sourceTitle?: string) => void;
   selectActionChip: (chipId: string) => void;
   registerControllers: (controllers: DemoFlowControllers) => void;
@@ -40,6 +44,7 @@ export const DemoFlowProvider: React.FunctionComponent<{ children: React.ReactNo
   const [helpDocOpen, setHelpDocOpen] = React.useState(false);
   const [lightspeedActive, setLightspeedActive] = React.useState(false);
   const [lightspeedPhase, setLightspeedPhase] = React.useState<LightspeedPhase>('idle');
+  const [lightspeedScript, setLightspeedScript] = React.useState<LightspeedScript>('fleet');
   const [contextPill, setContextPill] = React.useState<string | null>(null);
   const [selectedChip, setSelectedChip] = React.useState<string | null>(null);
   const [fleetQuestion, setFleetQuestion] = React.useState<string | null>(null);
@@ -60,25 +65,27 @@ export const DemoFlowProvider: React.FunctionComponent<{ children: React.ReactNo
     setStepState(2);
   }, []);
 
-  const analyzeFleetInLightspeed = React.useCallback((prompt?: string) => {
+  const analyzeFleetInLightspeed = React.useCallback((prompt?: string, script: LightspeedScript = 'fleet') => {
     const question = prompt?.trim();
     setFleetQuestion(question ? question : null);
     setHelpDocOpen(true);
     setLightspeedActive(true);
-    setContextPill(LIGHTSPEED_CONTEXT_PILL);
+    setLightspeedScript(script);
+    setContextPill(script === 'ready-upgrade' ? READY_UPGRADE_CONTEXT_PILL : LIGHTSPEED_CONTEXT_PILL);
     setLightspeedPhase('analyzing');
     setSelectedChip(null);
     setStepState(3);
     controllersRef.current?.openLightspeedTab();
     window.setTimeout(() => {
       setLightspeedPhase('ready');
-    }, 900);
+    }, script === 'ready-upgrade' ? 4000 : 900);
   }, []);
 
   const askLightspeedFromSearch = React.useCallback((sourceTitle?: string) => {
     controllersRef.current?.closeSearchPalette();
     setHelpDocOpen(true);
     setLightspeedActive(true);
+    setLightspeedScript('fleet');
     setContextPill(
       sourceTitle
         ? `Context: ${sourceTitle} + 42 Registered RHEL 9 Hosts`
@@ -105,6 +112,7 @@ export const DemoFlowProvider: React.FunctionComponent<{ children: React.ReactNo
     setHelpDocOpen(false);
     setLightspeedActive(false);
     setLightspeedPhase('idle');
+    setLightspeedScript('fleet');
     setContextPill(null);
     setSelectedChip(null);
     setFleetQuestion(null);
@@ -127,6 +135,7 @@ export const DemoFlowProvider: React.FunctionComponent<{ children: React.ReactNo
       helpDocOpen,
       lightspeedActive,
       lightspeedPhase,
+      lightspeedScript,
       contextPill,
       selectedChip,
       fleetQuestion,
@@ -144,6 +153,7 @@ export const DemoFlowProvider: React.FunctionComponent<{ children: React.ReactNo
       helpDocOpen,
       lightspeedActive,
       lightspeedPhase,
+      lightspeedScript,
       contextPill,
       selectedChip,
       fleetQuestion,

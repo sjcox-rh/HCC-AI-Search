@@ -272,7 +272,7 @@ const DemoNotes: React.FunctionComponent<DemoNotesProps> = ({
                                     isBlock
                                     onClick={() =>
                                       demo.askLightspeedFromSearch(
-                                        'Upgrading to RHEL 10 & Adopting Image Mode',
+                                        'Upgrading RHEL 9 systems to RHEL 10',
                                       )
                                     }
                                   >

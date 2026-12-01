@@ -1,3 +1,5 @@
+import { RHEL10_MIGRATION_DOC_TITLE } from '../DemoFlow/demoFlowData';
+
 export interface SearchNavTarget {
   route: string;
   filters?: string[];
@@ -2398,7 +2400,7 @@ export const resolveQuery = (query: string): SearchResolution => {
           nav: { route: '/overview', filters: ['Image Builder', 'RHEL 10', 'bootc'] },
           triageActions: true,
           askLightspeed: true,
-          helpPanelDoc: 'Upgrading to RHEL 10 & Adopting Image Mode',
+          helpPanelDoc: RHEL10_MIGRATION_DOC_TITLE,
         },
         {
           id: 'act-rhel10-preupgrade',
@@ -2410,29 +2412,27 @@ export const resolveQuery = (query: string): SearchResolution => {
           nav: { route: '/overview', filters: ['Insights', 'Pre-upgrade', 'x86-64-v3'] },
           triageActions: true,
           askLightspeed: true,
-          helpPanelDoc: 'Upgrading to RHEL 10 & Adopting Image Mode',
+          helpPanelDoc: RHEL10_MIGRATION_DOC_TITLE,
         },
       ],
       entities: [],
       docs: [
         {
           id: 'doc-rhel10-image-mode',
-          title: 'Upgrading to RHEL 10 & Adopting Image Mode',
-          description: 'Requirements, architecture guidance, and migration checklist',
-          meta: 'Documentation & Guides · Migration',
+          title: RHEL10_MIGRATION_DOC_TITLE,
+          description: 'In-place upgrade steps for moving RHEL 9 systems to RHEL 10',
+          meta: 'Documentation & Guides · Upgrade',
           kind: 'documentation',
-          nav: { route: '/learning-resources', filters: ['RHEL 10', 'Image Mode'] },
+          nav: { route: '/learning-resources', filters: ['RHEL 9', 'RHEL 10', 'Upgrade'] },
           triageActions: true,
           askLightspeed: true,
-          helpPanelDoc: 'Upgrading to RHEL 10 & Adopting Image Mode',
+          helpPanelDoc: RHEL10_MIGRATION_DOC_TITLE,
         },
       ],
     };
 
     if (isUpgradingToRhel10) {
-      const upgradeDoc = intent.docs.find((doc) =>
-        doc.title.toLowerCase().startsWith('upgrading to rhel 10'),
-      );
+      const upgradeDoc = intent.docs.find((doc) => doc.title === RHEL10_MIGRATION_DOC_TITLE);
       if (upgradeDoc) {
         intent = {
           ...intent,
